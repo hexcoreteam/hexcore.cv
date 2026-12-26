@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="428" height="760" viewBox="0 0 428 760">
+  <title>Z.ai</title>
+  <defs>
+    <radialGradient id="card-bg-zai" cx="50%" cy="48%" r="72%">
+      <stop offset="0%" stop-color="#4766FF" />
+      <stop offset="100%" stop-color="#2034B8" />
+    </radialGradient>
+  </defs>
+  <rect width="428" height="760" fill="url(#card-bg-zai)" />
+  <rect x="1.5" y="1.5" width="425" height="757" rx="30" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="3" />
+  <svg x="107.00" y="273.00" width="214" height="214" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" overflow="visible" fill-rule="evenodd" fill="#FFFFFF">
+    <path d="M12.105 2L9.927 4.953H.653L2.83 2h9.276zM23.254 19.048L21.078 22h-9.242l2.174-2.952h9.244zM24 2L9.264 22H0L14.736 2H24z"></path>
+  </svg>
+</svg>

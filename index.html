@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Where it all starts — Websites & Applications That Drive Results." />
+  <title>Where it all starts.</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Onest:wght@100..900&display=swap" />
+  <link rel="preload" href="https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/DMSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/Epilogue-Black.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./inter-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./three.min.js" defer></script>
+  <script src="./flight.js" defer></script>
+  <script id="vs" type="x-shader/x-vertex" defer>
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+    }
+  </script>
+  <script id="fs" type="x-shader/x-fragment" defer>
+    uniform sampler2D map;
+    uniform vec3 fogColor;
+    uniform float fogNear;
+    uniform float fogFar;
+
+    varying vec2 vUv;
+    void main() {
+
+      float depth = gl_FragCoord.z / gl_FragCoord.w;
+      float fogFactor = smoothstep( fogNear, fogFar, depth );
+
+      gl_FragColor = texture2D( map, vUv );
+      gl_FragColor.w *= pow( gl_FragCoord.z, 20.0 );
+      gl_FragColor = mix( gl_FragColor, vec4( fogColor, gl_FragColor.w ), fogFactor );
+    }
+  </script>
+</head>
+<body>
+  <svg class="glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="liquid-glass-refraction"
+              x="-30%" y="-30%" width="160%" height="160%"
+              color-interpolation-filters="sRGB">
+
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.015" numOctaves="3" result="noise" />
+
+        <feColorMatrix in="SourceAlpha" type="matrix" result="boosted_alpha"
+          values="0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 100 0" />
+
+        <feGaussianBlur in="boosted_alpha" stdDeviation="45" result="blurred_alpha" />
+
+        <feComponentTransfer in="blurred_alpha" result="edge_mask">
+          <feFuncA type="linear" slope="-1.3" intercept="1" />
+        </feComponentTransfer>
+
+        <feComposite in="noise" in2="edge_mask" operator="arithmetic"
+                     k1="1" k2="0" k3="0" k4="0" result="masked_noise" />
+
+        <!-- chromatic dispersion: one displacement pass per channel -->
+        <feDisplacementMap in="SourceGraphic" in2="masked_noise" scale="65"
+                           xChannelSelector="R" yChannelSelector="G" result="red_displaced" />
+        <feColorMatrix in="red_displaced" type="matrix" result="red"
+          values="1 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 1 0" />
+
+        <feDisplacementMap in="SourceGraphic" in2="masked_noise" scale="56"
+                           xChannelSelector="R" yChannelSelector="G" result="green_displaced" />
+        <feColorMatrix in="green_displaced" type="matrix" result="green"
+          values="0 0 0 0 0
+                  0 1 0 0 0
+                  0 0 0 0 0
+                  0 0 0 1 0" />
+
+        <feDisplacementMap in="SourceGraphic" in2="masked_noise" scale="47"
+                           xChannelSelector="R" yChannelSelector="G" result="blue_displaced" />
+        <feColorMatrix in="blue_displaced" type="matrix" result="blue"
+          values="0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 1 0 0
+                  0 0 0 1 0" />
+
+        <feBlend in="red" in2="green" mode="screen" result="rg" />
+        <feBlend in="rg" in2="blue" mode="screen" result="chromatic_dispersion" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Stage 2 (underneath, revealed smoothly on scroll): Perspective Scroll -->
+  <section id="ps-stage" class="ps-viewport" data-perspective-viewport tabindex="0" aria-labelledby="perspective-title" aria-describedby="perspective-instructions" aria-hidden="true">
+    <div class="ps-gallery" data-perspective-gallery aria-hidden="true"></div>
+    <h1 id="perspective-title" class="ps-title">Welcome to the NEW <br />era of Technology</h1>
+    <div class="ps-visually-hidden">
+      <p id="perspective-instructions">Scroll, drag, or use the arrow keys to move through the gallery.</p>
+      <ul aria-label="AI technology logos">
+        <li>Claude</li>
+        <li>Antigravity</li>
+        <li>Grok</li>
+        <li>Gemini</li>
+        <li>Codex</li>
+        <li>Perplexity</li>
+        <li>Notion</li>
+        <li>Hermes Agent</li>
+        <li>Claw Agent</li>
+        <li>DeepSeek</li>
+        <li>Z.ai</li>
+        <li>Kimi</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Stage 0 (very first section): Clouds — Where it all starts. -->
+  <section id="clouds-stage" class="clouds-stage" aria-label="Where it all starts.">
+    <div class="scene">
+      <div id="clouds" aria-hidden="true"></div>
+      <div class="cloud-holder" data-cloud-holder aria-hidden="true">
+        <img src="./clouds.png" alt="" width="1768" height="522" />
+      </div>
+      <h1 class="clouds-title" data-clouds-title>Where it <br />all starts.</h1>
+    </div>
+  </section>
+
+  <!-- Volumetric cloud-entry fog transition between Stage 0 (Clouds) and Stage 1 (Thalassa) -->
+  <div id="cloud-fog-veil" class="cloud-fog-veil" aria-hidden="true">
+    <div class="cloud-fog-veil__bank" data-fog-bank></div>
+    <div class="cloud-fog-veil__wisp cloud-fog-veil__wisp--a" data-fog-wisp-a></div>
+    <div class="cloud-fog-veil__wisp cloud-fog-veil__wisp--b" data-fog-wisp-b></div>
+    <div class="cloud-fog-veil__mist" data-fog-mist></div>
+  </div>
+
+  <!-- Stage 1 (second section, reached at bottom of cloud): Websites & Applications -->
+  <section id="hero-stage" class="hero-stage" aria-label="Websites & Applications That Drive Results" aria-hidden="true">
+    <video id="bg-video" class="bg-video" aria-hidden="true"
+           muted loop playsinline preload="auto"
+           poster="https://r2.motionsites.co/uploads/b5068fb5e7640999f6e175db004c1113dfd1490b1df8f7613ff1f2201b0cf536.jpg"
+           src="https://r2.motionsites.co/uploads/475603622c8ab959a64924a62cce8ae09fb773592aabf4d94d95b615c8f653f3.mp4"></video>
+
+    <main class="hero">
+      <div class="rule rule--left" aria-hidden="true">
+        <span class="rule__seg rule__seg--end"></span>
+        <span class="rule__plus">+</span>
+        <span class="rule__seg rule__seg--mid"></span>
+        <span class="rule__plus">+</span>
+        <span class="rule__seg rule__seg--end"></span>
+      </div>
+
+      <div class="rule rule--right" aria-hidden="true">
+        <span class="rule__seg rule__seg--end"></span>
+        <span class="rule__plus">+</span>
+        <span class="rule__seg rule__seg--mid"></span>
+        <span class="rule__plus">+</span>
+        <span class="rule__seg rule__seg--end"></span>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="lede" data-hero-lede>
+          <h1 class="lede__title">Websites &amp; Applications That Drive Results</h1>
+          <p class="lede__body">
+            We design and develop modern websites and applications that bring ideas to life.
+            Combining creativity, strategy, and technology, we build digital experiences that
+            are visually engaging, easy to use, and tailored to your business goals.
+          </p>
+        </div>
+
+        <div class="card-slot" data-card-slot>
+          <aside class="card group" data-glass-card>
+            <div id="dup-video-container"><canvas id="dup-image"></canvas></div>
+            <div class="card__frost" aria-hidden="true"></div>
+
+            <div class="card__head">
+              <h2 class="card__title">From Concept to Digital Experience</h2>
+            </div>
+
+            <div class="card__body">
+              <div class="finding">
+                <h3 class="finding__title">Website Design &amp; Development</h3>
+                <p class="finding__text">
+                  We create responsive, user-friendly websites that reflect your brand identity and
+                  make a lasting impression. From landing pages to complex business websites, every
+                  detail is designed to deliver a seamless experience across all devices.
+                </p>
+              </div>
+              <div class="finding">
+                <h3 class="finding__title">Application Design &amp; Development</h3>
+                <p class="finding__text">
+                  We design and develop powerful applications that simplify processes and solve
+                  real-world challenges. From intuitive interfaces to functional features, we focus
+                  on building scalable applications that meet your users' needs and support your
+                  business growth.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Stage 3 (revealed via expanding center hole after Stage 2 blackout): HEXCORE Footer -->
+  <section id="footer-stage" class="footer-stage" aria-hidden="true">
+    <footer class="footer" aria-label="HEXCORE">
+      <div class="footer-background" aria-hidden="true">
+        <video id="footer-video" muted playsinline preload="auto" src="/footer-scrub.mp4"></video>
+      </div>
+      <div class="jobs">
+        <span class="headline job-title">i can make your <br />dreams come true</span>
+      </div>
+      <div class="logo" role="img" aria-label="HEXCORE">
+        <svg aria-hidden="true" width="169" height="40" viewBox="0 0 169 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <g id="hexcore-glyphs" transform="translate(4.5 0) skewX(-11)">
+              <path d="M12 5.5V26.5M25.5 5.5V26.5M12 16H25.5" />
+              <path d="M47 5.5H35V26.5H47.5M35 16H45" />
+              <path d="M56.5 5.5L69.5 26.5M69.5 5.5L56.5 26.5" />
+              <path d="M91.8 9.2C90.2 6.8 88 5.5 85.4 5.5C81.6 5.5 79 9.8 79 16C79 22.2 81.6 26.5 85.4 26.5C88 26.5 90.2 25.2 91.8 22.8" />
+              <path d="M109 5.5L116.5 10.5V21.5L109 26.5L101.5 21.5V10.5Z" />
+              <path d="M126 26.5V5.5H133.5C136.9 5.5 139 7.8 139 10.9C139 14 136.9 16.3 133.5 16.3H126M133 16.3L139 26.5" />
+              <path d="M160.5 5.5H148.5V26.5H161M148.5 16H158.5" />
+            </g>
+            <g id="hexcore-bars" transform="translate(4.5 0) skewX(-11)">
+              <path d="M12 26.5V34.5M7.5 34.5H68M87 34.5H160.5" />
+            </g>
+            <mask id="hexcore-outline-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="169" height="40">
+              <rect width="169" height="40" fill="#000" />
+              <use href="#hexcore-glyphs" stroke="#fff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <use href="#hexcore-bars" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <use href="#hexcore-glyphs" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <use href="#hexcore-bars" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </mask>
+          </defs>
+          <rect width="169" height="40" fill="currentColor" mask="url(#hexcore-outline-mask)" />
+        </svg>
+      </div>
+      <div class="contact">
+        <span class="tag">hi there</span>
+        <div class="headline contact-links">
+          <span>let’s connect!</span>
+          <span>tell us your dream*</span>
+        </div>
+        <p class="note">*great work starts with one kind hello. let’s begin.</p>
+        <div class="socials">
+          <a href="#" aria-label="GitHub"><img src="/github.svg" alt="" width="35" height="35" /></a>
+          <a href="#" aria-label="Email"><img src="/email.svg" alt="" width="35" height="35" /></a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Stage 4 (scrolled into naturally after Stage 3): The Team (Albedo dot-matrix dahlia background) -->
+    <section id="team-section" class="team-section" aria-labelledby="team-heading">
+      <video id="team-video" class="team-bg" muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"
+             poster="https://r2.motionsites.co/uploads/415b9e703b782ce31de264ca8175676c2da8fc44c928249828d1ab7297979413.jpg">
+        <source src="https://r2.motionsites.co/uploads/cb7f5661211d5390f8da423d64a77ab9cfd5f1b7997098b50e9c48cb32907205.mp4" type="video/mp4" />
+      </video>
+
+      <header class="team-header">
+        <h2 id="team-heading" class="team-heading">The Team</h2>
+      </header>
+
+      <div class="team-members">
+        <a class="team-member team-member--left" href="https://alihasani.cv" target="_blank" rel="noopener noreferrer">
+          <span class="team-member__name">Ali Hasani</span>
+          <span class="team-member__arrow" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.25 10.75L10.75 3.25" />
+              <path d="M4.5 3.25H10.75V9.5" />
+            </svg>
+          </span>
+        </a>
+
+        <a class="team-member team-member--right" href="https://elshangozali.cv" target="_blank" rel="noopener noreferrer">
+          <span class="team-member__name">Elshan Gozali</span>
+          <span class="team-member__arrow" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.25 10.75L10.75 3.25" />
+              <path d="M4.5 3.25H10.75V9.5" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </section>
+  </section>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

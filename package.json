@@ -1,0 +1,11 @@
+{
+  "name": "perspective-scroll",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Perspective Scroll interactive 3D tunnel gallery",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  }
+}

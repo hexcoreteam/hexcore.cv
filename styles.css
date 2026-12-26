@@ -1,0 +1,1068 @@
+:root {
+  color-scheme: dark;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  background: #000;
+  color: #F2F5FF;
+  font-family: 'Hanken Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: none;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url('./inter-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/DMSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Epilogue;
+  src: url('/fonts/Epilogue-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.icon {
+  flex: none;
+}
+
+/* ==========================================================================
+   Stage 0: Clouds ("ABOVE IT ALL") + Volumetric Cloud Descent Fog Veil
+   ========================================================================== */
+
+.clouds-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  color: #fff;
+  background: #fff;
+  font-family: Inter, Arial, sans-serif;
+  touch-action: none;
+  user-select: none;
+  will-change: opacity;
+}
+
+.clouds-stage .scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.clouds-stage .scene::before {
+  position: absolute;
+  inset: 0 0 -8%;
+  content: '';
+  background: linear-gradient(to bottom, #000 0%, #3e99d1 92%, #fff 100%);
+  z-index: -3;
+}
+
+#clouds,
+.cloud-holder {
+  position: absolute;
+  pointer-events: none;
+}
+
+#clouds {
+  inset: 0 0 -14%;
+  z-index: -1;
+  visibility: hidden;
+}
+
+#clouds canvas {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+}
+
+.cloud-holder {
+  inset: 0 -50% -15%;
+  z-index: -2;
+  transform-origin: 50% 80%;
+  will-change: transform;
+}
+
+.cloud-holder img {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cloud-flight #clouds {
+  visibility: visible;
+}
+
+.cloud-flight .cloud-holder {
+  visibility: hidden;
+}
+
+.clouds-stage .clouds-title {
+  margin: 0;
+  padding: 0 20px;
+  text-align: center;
+  font-family: Inter, Arial, sans-serif;
+  font-size: clamp(2.9rem, 7.2vw, 7.4rem);
+  font-weight: 700;
+  line-height: .96;
+  letter-spacing: -.05em;
+  color: #fff;
+  text-shadow: 0 1px 4px #071a2b99, 0 3px 26px #071a2bb3;
+  will-change: transform, opacity, filter;
+}
+
+@media (max-width: 767px) {
+  .clouds-stage .scene::before { bottom: -13%; }
+  .cloud-holder { inset: 0 -10% -4%; }
+  .clouds-stage .clouds-title { font-size: clamp(2.4rem, 11vw, 4.2rem); }
+}
+
+/* Layered volumetric cloud-entry fog overlay (active only while descending through the cloud) */
+.cloud-fog-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.cloud-fog-veil__bank {
+  position: absolute;
+  inset: -25vh -10vw -30vh;
+  background:
+    radial-gradient(125% 65% at 50% 28%, rgba(250, 253, 255, 0.98) 0%, rgba(235, 244, 252, 0.94) 48%, rgba(206, 224, 242, 0.72) 78%, rgba(164, 194, 230, 0) 100%),
+    linear-gradient(to bottom, #f4f8fc 0%, #e7f1fa 54%, rgba(210, 228, 245, 0.85) 76%, rgba(128, 160, 220, 0) 100%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.cloud-fog-veil__wisp {
+  position: absolute;
+  inset: -35vh -20vw;
+  background-image: url('./cloud.png');
+  background-repeat: repeat;
+  opacity: 0;
+  filter: blur(18px) brightness(1.08);
+  will-change: transform, opacity;
+}
+
+.cloud-fog-veil__wisp--a {
+  background-size: 560px 560px;
+  background-position: 15% 40%;
+}
+
+.cloud-fog-veil__wisp--b {
+  background-size: 760px 760px;
+  background-position: 75% 65%;
+  filter: blur(28px) brightness(1.12);
+}
+
+.cloud-fog-veil__mist {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(95% 85% at 50% 50%, rgba(244, 249, 254, 0.96) 0%, rgba(226, 238, 250, 0.92) 55%, rgba(196, 218, 240, 0.82) 100%);
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* ==========================================================================
+   Stage 1: Thalassa Hero + Liquid-Glass Refraction Card
+   ========================================================================== */
+
+.hero-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  background: #29678C;
+  touch-action: none;
+  user-select: none;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.bg-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0.72;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+  transform-origin: 0 50%;
+}
+
+/* desktop: push the sphere right so it passes behind the glass card */
+@media (min-width: 1024px) {
+  .bg-video {
+    transform: scale(1.14);
+    transform-origin: 0 50%;
+  }
+}
+
+.hero {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  color: #F2F5FF;
+  pointer-events: none;
+}
+
+/* Vertical architectural rules (>=768px only) */
+.rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  will-change: opacity;
+}
+.rule--left { left: 1.25rem; }
+.rule--right { right: 1.25rem; }
+.rule__seg { width: 1px; background: rgba(242, 245, 255, 0.22); }
+.rule__seg--end { height: 15%; }
+.rule__seg--mid { flex: 1 1 0%; }
+.rule__plus { font-size: 0.75rem; line-height: 1; color: rgba(242, 245, 255, 0.55); padding: 0.25rem 0; }
+@media (min-width: 768px) {
+  .rule { display: flex; }
+}
+
+/* Bottom row layout */
+.hero-bottom {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem 1.25rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .hero-bottom {
+    padding: 1.5rem 1.5rem 2rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-bottom {
+    flex: 1;
+    margin-top: 0;
+    min-height: 0;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: clamp(3rem, 9vh, 5.25rem) 3rem 3rem;
+  }
+  .lede { align-self: flex-start; }
+  .card-slot { align-self: flex-end; }
+}
+
+/* Left column copy */
+.lede {
+  max-width: 31rem;
+  text-shadow: 0 1px 14px rgba(12, 42, 60, 0.52);
+  will-change: transform, opacity;
+}
+.lede__title {
+  font-size: 1.25rem;
+  font-weight: 300;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: #F2F5FF;
+}
+.lede__body {
+  margin-top: 0.75rem;
+  max-width: 27rem;
+  font-size: 0.75rem;
+  line-height: 1.65;
+  color: rgba(242, 245, 255, 0.78);
+}
+
+@media (min-width: 640px) {
+  .lede__title { font-size: 1.5rem; }
+  .lede__body { font-size: 0.875rem; }
+}
+@media (min-width: 768px) {
+  .lede__title { font-size: 1.875rem; }
+  .lede__body { margin-top: 1rem; }
+}
+@media (min-width: 1024px) {
+  .lede__title { font-size: 2.25rem; }
+}
+
+/* Right column — liquid-glass card */
+.card-slot {
+  width: 100%;
+  max-width: 100%;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 768px) {
+  .card-slot {
+    width: auto;
+  }
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: clamp(340px, 34vw, 440px);
+  max-width: 100%;
+  height: auto;
+  padding: 1.75rem 2rem;
+  border-radius: 40px;
+  overflow: hidden;
+  background: transparent;
+  border: 1px solid rgba(242, 245, 255, 0.24);
+  pointer-events: auto;
+  animation: fade-slide-up-card 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fade-slide-up-card {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* full-viewport-aligned copy of the backdrop; left/top/width/height written every frame by glass-card.js */
+#dup-video-container {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#dup-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: url(#liquid-glass-refraction);
+}
+
+.card__frost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 40px;
+  pointer-events: none;
+  background: rgba(12, 42, 60, 0.16);
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.35),
+              inset 0 -1px 2px rgba(10, 32, 46, 0.35);
+  transition: background 400ms;
+}
+.card.group:hover .card__frost {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.card__head,
+.card__body {
+  position: relative;
+  z-index: 2;
+}
+
+.card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(242, 245, 255, 0.22);
+}
+.card__title {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.finding__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.finding__text {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: rgba(242, 245, 255, 0.78);
+}
+
+@media (min-width: 640px) {
+  .card__title { font-size: 1.125rem; }
+}
+
+/* phones: stack cleanly with both service blocks readable */
+@media (max-width: 767px) {
+  .hero-bottom {
+    gap: 1rem;
+    padding: 1.15rem 1.15rem 1.25rem;
+  }
+  .card {
+    width: 100%;
+    height: auto;
+    padding: 1.25rem;
+    border-radius: 28px;
+  }
+  .card__frost { border-radius: 28px; }
+  .card__body { gap: 0.75rem; margin-top: 0.75rem; }
+  .finding__text { font-size: 0.72rem; line-height: 1.5; }
+}
+
+/* short laptops */
+@media (min-width: 768px) and (max-height: 680px) {
+  .card {
+    padding: 1.35rem 1.65rem;
+  }
+  .card__body { gap: 0.85rem; margin-top: 0.85rem; }
+  .finding__text { font-size: 0.8rem; line-height: 1.5; }
+}
+
+@media (min-width: 768px) {
+  .card__head { padding-bottom: 0.9rem; }
+  .card__title { font-size: 1.2rem; }
+  .card__body { gap: 1.15rem; margin-top: 1.1rem; }
+  .finding__title { font-size: 0.95rem; }
+  .finding__text { font-size: 0.84rem; margin-top: 0.35rem; }
+}
+
+/* ==========================================================================
+   Stage 2: Perspective Scroll ("Scroll Me")
+   ========================================================================== */
+
+.ps-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #000;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ps-viewport[data-dragging] {
+  cursor: grabbing;
+}
+
+.ps-viewport:focus-visible {
+  outline: 1px solid #f3f0e8;
+  outline-offset: -5px;
+}
+
+.ps-gallery {
+  position: absolute;
+  inset: 0;
+  perspective-origin: 50% 50%;
+  z-index: 0;
+  will-change: opacity;
+}
+
+.ps-card {
+  position: absolute;
+  top: calc(50% - 190px);
+  left: calc(50% - 260px);
+  width: 520px;
+  height: 380px;
+  display: grid;
+  place-items: center;
+}
+
+.ps-card[hidden] {
+  display: none;
+}
+
+.ps-card img {
+  display: block;
+  object-fit: cover;
+  border-radius: 16px;
+  transition: scale 650ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.ps-portrait {
+  width: 213.75px;
+  height: 380px;
+}
+
+.ps-landscape {
+  width: 520px;
+  height: 292.5px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ps-card:hover img {
+    scale: 1.045;
+  }
+}
+
+.ps-title {
+  position: relative;
+  z-index: 1;
+  max-width: min(92vw, 1200px);
+  margin: 0;
+  padding: 0 1.25rem;
+  color: #f5f2eb;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(2.6rem, min(6.6vw, 12.8svh), 6.75rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  text-align: center;
+  white-space: normal;
+  text-shadow: 0 4px 36px rgba(0, 0, 0, 0.78), 0 1px 12px rgba(0, 0, 0, 0.58);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.ps-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Stage 3: Creative Studio Footer (Revealed via Expanding Center Hole)
+   ========================================================================== */
+
+.footer-stage {
+  --background: #dcefe3;
+  --foreground: #080909;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow-y: hidden;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  color-scheme: light;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--foreground);
+  background: var(--background);
+  font-synthesis: none;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  will-change: clip-path;
+}
+
+.footer-stage::-webkit-scrollbar {
+  display: none;
+}
+
+.footer-stage[data-open] {
+  overflow-y: auto;
+  pointer-events: auto;
+  touch-action: pan-y;
+  will-change: auto;
+}
+
+.footer-stage a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-stage a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+}
+
+.footer {
+  position: relative;
+  min-height: 100vh;
+  padding-top: 6.54vw;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.jobs {
+  margin-left: 8.65vw;
+  width: 25vw;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 100px;
+  background: #f7f8fa;
+  padding: .39vw .61vw;
+  font-size: .88vw;
+  line-height: 1.2;
+  height: 1.9vw;
+  white-space: nowrap;
+}
+
+.headline {
+  font-family: Epilogue, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 1.66vw;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.job-title {
+  display: block;
+  margin-top: 3.35vw;
+}
+
+.logo {
+  position: absolute;
+  left: 40.33vw;
+  top: 7.7vw;
+  width: 17vw;
+}
+
+.logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contact {
+  position: absolute;
+  left: 74.3vw;
+  top: 6.54vw;
+}
+
+.contact-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 1.45vw;
+  white-space: nowrap;
+}
+
+.footer-stage .note {
+  margin: 1.05vw 0 0;
+  font-size: .733vw;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 1.43vw;
+  margin-top: 1.61vw;
+}
+
+.socials a,
+.socials img {
+  display: block;
+  width: 1.71vw;
+  height: 1.71vw;
+}
+
+.footer-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.footer-background video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 700px) {
+  .footer-stage {
+    --background: #ebf9ef;
+    background: var(--background);
+  }
+  .footer {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    min-height: 100svh;
+    padding: 40px 24px 0;
+    background: var(--background);
+  }
+  .logo {
+    position: static;
+    order: 0;
+    align-self: flex-start;
+    width: 210px;
+    max-width: 75%;
+    margin-bottom: 4px;
+  }
+  .jobs {
+    order: 1;
+    margin: 0;
+    width: 100%;
+  }
+  .tag {
+    height: 30px;
+    padding: 6px 11px;
+    font-size: 14px;
+  }
+  .headline {
+    font-size: clamp(22px, 6.3vw, 30px);
+    line-height: 1.25;
+  }
+  .job-title {
+    margin-top: 0;
+  }
+  .contact {
+    position: static;
+    order: 2;
+    width: 100%;
+  }
+  .contact-links {
+    margin-top: 19px;
+    gap: 4px;
+    white-space: normal;
+  }
+  .footer-stage .note {
+    max-width: 34ch;
+    margin: 16px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: normal;
+  }
+  .socials {
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .socials a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+  .socials img {
+    width: 30px;
+    height: 30px;
+  }
+  .socials a:first-child {
+    margin-left: -7px;
+  }
+  .footer-background {
+    position: relative;
+    inset: auto;
+    order: 3;
+    z-index: auto;
+    flex: none;
+    align-self: center;
+    width: calc(100% + 48px);
+    aspect-ratio: 4 / 3;
+    margin-top: -16px;
+  }
+  .footer-background video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+/* ==========================================================================
+   Stage 4: The Team (Albedo Dot-Matrix Dahlia Background & Monochrome Theme)
+   ========================================================================== */
+
+.team-section {
+  --albedo-paper: #F7F7F4;
+  --albedo-ink: #15181D;
+  --albedo-steel: #454D5A;
+  --albedo-silver: #A8AEB6;
+  --albedo-silver-light: #CFD4DB;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--albedo-paper);
+  color: var(--albedo-ink);
+  font-family: "Onest", Arial, sans-serif;
+  color-scheme: light;
+}
+
+.team-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Soft paper wash keeping top heading and flanking names clean over the drifting dahlia */
+.team-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(247, 247, 244, 0.72) 0%, transparent 22%),
+    radial-gradient(ellipse 42% 58% at 10% 50%, rgba(247, 247, 244, 0.8), transparent 100%),
+    radial-gradient(ellipse 42% 58% at 90% 50%, rgba(247, 247, 244, 0.8), transparent 100%);
+}
+
+.team-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: clamp(28px, 4.8vh, 56px) clamp(24px, 4.177vw, 96px) 0;
+}
+
+.team-heading {
+  position: relative;
+  margin: 0;
+  padding-bottom: 10px;
+  font-family: "Onest", Arial, sans-serif;
+  font-size: clamp(16px, 1.9vh, 21px);
+  font-weight: 440;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--albedo-ink);
+}
+
+.team-heading::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 44px;
+  height: 2px;
+  transform: translateX(-50%);
+  background: var(--albedo-ink);
+}
+
+.team-members {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(32px, 5vh, 64px) clamp(36px, 4.5vw, 96px) clamp(56px, 8vh, 104px);
+}
+
+.team-section .team-member {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(12px, 1.3vw, 20px);
+  padding: 8px 0;
+  color: var(--albedo-ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 180ms cubic-bezier(.16, 1, .3, 1), opacity 180ms ease;
+}
+
+.team-member::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--albedo-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.team-member--right::after {
+  transform-origin: right center;
+}
+
+.team-member__name {
+  font-family: "Instrument Sans", "Onest", Arial, sans-serif;
+  font-size: clamp(36px, 5.1vw, 76px);
+  font-weight: 500;
+  font-stretch: 78%;
+  font-optical-sizing: auto;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  -webkit-text-stroke: 0.12px currentColor;
+  white-space: nowrap;
+}
+
+.team-member__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: clamp(30px, 2.9vw, 42px);
+  height: clamp(30px, 2.9vw, 42px);
+  border-radius: 7px;
+  background: var(--albedo-ink);
+  color: var(--albedo-paper);
+  box-shadow: 0 1px 5px rgba(21, 24, 29, 0.22);
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1), filter 160ms ease;
+}
+
+.team-member__arrow svg {
+  width: clamp(13px, 1.2vw, 16px);
+  height: clamp(13px, 1.2vw, 16px);
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.team-member:hover {
+  color: var(--albedo-steel);
+}
+
+.team-member:hover::after,
+.team-member:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.team-member:hover .team-member__arrow,
+.team-member:focus-visible .team-member__arrow {
+  filter: brightness(1.7);
+}
+
+.team-member:hover .team-member__arrow svg,
+.team-member:focus-visible .team-member__arrow svg {
+  transform: translate(2px, -2px);
+}
+
+.team-section a:focus-visible {
+  outline: 2px solid var(--albedo-ink);
+  outline-offset: 6px;
+}
+
+@media (max-width: 700px) {
+  .team-section::before {
+    background: linear-gradient(
+      180deg,
+      rgba(247, 247, 244, 0.72) 0%,
+      transparent 20%,
+      transparent 44%,
+      rgba(247, 247, 244, 0.88) 72%
+    );
+  }
+  .team-members {
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: clamp(32px, 7vh, 56px);
+    padding: 32px 24px;
+  }
+  .team-member--left {
+    align-self: flex-start;
+  }
+  .team-member--right {
+    align-self: flex-end;
+  }
+  .team-member__name {
+    font-size: clamp(32px, 10.5vw, 50px);
+  }
+  .team-member__arrow {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+  .card {
+    animation: none;
+  }
+}
